@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Elevator That Skipped 13</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.cdnfonts.com/css/creepster" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/lato" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(180deg, #0a0000 0%, #1a0505 50%, #0a0000 100%);
+            color: #e0e0e0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        .horror-font {
+            font-family: 'Creepster', cursive;
+        }
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: fixed;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100%; }
+        }
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.08;
+            background: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)"/%3E%3C/svg%3E');
+        }
+        
+        /* Blood Background Layer */
+        .blood-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .blood-drip {
+            position: absolute;
+            width: 4px;
+            background: linear-gradient(180deg, #660000 0%, #990000 40%, #cc0000 100%);
+            border-radius: 0 0 2px 2px;
+            animation: bloodDripFall 5s linear infinite;
+            opacity: 0.7;
+            box-shadow: 0 0 5px rgba(150, 0, 0, 0.3);
+        }
+        
+        .blood-drip-head {
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 8px;
+            background: radial-gradient(ellipse at center, #cc0000 0%, #660000 100%);
+            border-radius: 50% 50% 50% 50%;
+        }
+        
+        @keyframes bloodDripFall {
+            0% {
+                top: -50px;
+                opacity: 0;
+                height: 30px;
+            }
+            5% {
+                opacity: 0.7;
+            }
+            95% {
+                opacity: 0.7;
+            }
+            100% {
+                top: 100vh;
+                opacity: 0;
+                height: 80px;
+            }
+        }
+        
+        .blood-splatter {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(120, 0, 0, 0.5) 0%, rgba(120, 0, 0, 0) 70%);
+            border-radius: 50%;
+            animation: bloodSplatterPulse 4s ease-in-out infinite;
+            opacity: 0.3;
+        }
+        
+        @keyframes bloodSplatterPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.4;
+            }
+        }
+        
+        .blood-pool {
+            position: absolute;
+            bottom: 0;
+            width: 150px;
+            height: 40px;
+            background: linear-gradient(180deg, rgba(100, 0, 0, 0.6) 0%, rgba(100, 0, 0, 0.2) 100%);
+            border-radius: 50% 50% 0 0;
+            animation: bloodPoolRipple 3s ease-in-out infinite;
+            opacity: 0.4;
+        }
+        
+        @keyframes bloodPoolRipple {
+            0%, 100% {
+                transform: scaleY(1);
+            }
+            50% {
+                transform: scaleY(1.05);
+            }
+        }
+        
+        .choice-btn {
+            transition: all 0.3s ease;
+            border: 1px solid #333;
+            cursor: pointer;
+        }
+        .choice-btn:hover {
+            background-color: #1a1a1a;
+            border-color: #888;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+        .result-safe {
+            color: #4ade80;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+        }
+        .result-danger {
+            color: #ef4444;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Game Over Effects */
+        .game-over-bg {
+            animation: gameOverFlash 0.5s ease-in-out;
+        }
+        @keyframes gameOverFlash {
+            0%, 100% { background: linear-gradient(180deg, #0a0000 0%, #1a0505 50%, #0a0000 100%); }
+            50% { background: linear-gradient(180deg, #1a0000 0%, #3a0505 50%, #1a0000 100%); }
+        }
+        
+        .screen-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        
+        .glitch-text {
+            animation: glitch 0.3s infinite;
+        }
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 red, -2px 0 blue; }
+            25% { text-shadow: -2px 0 red, 2px 0 blue; }
+            50% { text-shadow: 2px 0 red, -2px 0 blue; }
+            75% { text-shadow: -2px 0 red, 2px 0 blue; }
+            100% { text-shadow: 2px 0 red, -2px 0 blue; }
+        }
+        
+        .success-glow {
+            animation: successGlow 1s ease-in-out infinite alternate;
+        }
+        @keyframes successGlow {
+            from { box-shadow: 0 0 20px rgba(74, 222, 128, 0.3); }
+            to { box-shadow: 0 0 40px rgba(74, 222, 128, 0.6); }
+        }
+        
+        .danger-pulse {
+            animation: dangerPulse 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes dangerPulse {
+            from { box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+            to { box-shadow: 0 0 50px rgba(239, 68, 68, 0.8); }
+        }
+        
+        .countdown-ring {
+            animation: countdownRotate 3s linear infinite;
+        }
+        @keyframes countdownRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .slide-in-right {
+            animation: slideInRight 0.5s ease-in-out;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .slide-in-left {
+            animation: slideInLeft 0.5s ease-in-out;
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .elevator-light {
+            animation: elevatorFlicker 0.2s infinite;
+        }
+        @keyframes elevatorFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .scene-image {
+            transition: all 0.5s ease;
+        }
+        .scene-image:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+        
+        /* Vignette Effect */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+        }
+        
+        /* Red Fog Effect */
+        .red-fog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(circle at 50% 50%, rgba(139, 0, 0, 0.1) 0%, transparent 70%);
+            animation: fogPulse 5s ease-in-out infinite;
+        }
+        
+        @keyframes fogPulse {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        /* Jumpscare Overlay */
+        .jumpscare-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: black;
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .jumpscare-overlay.active {
+            display: flex;
+            animation: jumpscareFlash 0.3s ease-in-out;
+        }
+
+        @keyframes jumpscareFlash {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .jumpscare-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: jumpscareZoom 0.3s ease-in-out;
+        }
+
+        @keyframes jumpscareZoom {
+            0% { transform: scale(0.5); }
+            100% { transform: scale(1.2); }
+        }
+
+        /* Sound Toggle Button */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid #333;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255,0,0,0.3);
+            border-color: #ff0000;
+        }
+
+        .sound-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+
+        .sound-toggle.muted svg {
+            fill: #666;
+        }
+
+        /* Start Sound Button */
+        .start-sound-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 200;
+            background: rgba(139, 0, 0, 0.9);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 20px 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-sound-btn:hover {
+            background: rgba(180, 0, 0, 0.9);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        .start-sound-btn.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center relative">
+
+    <div class="noise"></div>
+    <div class="scanline"></div>
+    <div class="vignette"></div>
+    <div class="red-fog"></div>
+    <div id="blood-background" class="blood-background"></div>
+
+    <!-- Sound Toggle -->
+    <button id="sound-toggle" class="sound-toggle" onclick="toggleSound()">
+        <svg id="sound-icon-on" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+    </button>
+
+    <!-- Start Sound Button (for browser autoplay policy) -->
+    <button id="start-sound-btn" class="start-sound-btn" onclick="enableSound()">
+        <span class="horror-font text-2xl text-white">🔊 CLICK TO ENABLE SOUND</span>
+    </button>
+
+    <!-- Jumpscare Overlay -->
+    <div id="jumpscare-overlay" class="jumpscare-overlay">
+        <img id="jumpscare-image" class="jumpscare-image" src="" alt="Jumpscare">
+    </div>
+
+    <div id="app" class="w-full max-w-3xl p-6 relative z-20">
+        <!-- Content will be injected here by JavaScript -->
+    </div>
+
+    <script>
+        // AI Generated Images for each scene
+        const sceneImages = {
+            start: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/16dd338c6-a195-4298-bd76-9b17803601b7.png",
+            scene1: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/1aea82e1f-e1f7-41ac-bfc2-79303c994166.png",
+            scene2: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/18420bbfe-3209-47d5-92d7-b4539fe2e643.png",
+            scene3: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/1dfdf30d7-a3f3-4772-8140-6f2e42800372.png",
+            scene4: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/1ddacc25d-b7a7-450d-bcc6-6251ec88e6a4.png",
+            scene5: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/1a3d4347a-b8ce-4759-aa56-5a1897581f55.png",
+            scene6: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/141193a07-93d8-4475-a367-e0cf8594e936.png",
+            scene7: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/11417bcc0-dc43-44ac-9577-9d5dbbcdeabf.png",
+            scene8: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/124ade3c5-3210-4b3c-b9e7-85f9f01d3aa7.png",
+            scene9: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/1cce66ea7-f7f8-4166-8e67-006f7ba565ae.png",
+            ending: "https://image.qwenlm.ai/public_source/7cfbae5f-27bc-4658-be55-68022e6f87cc/11911b807-019a-49e0-9ed7-1f6af2904c2c.png"
+        };
+
+        // Jumpscare images (scary faces)
+        const jumpscareImages = [
+            "https://image.pollinations.ai/prompt/horror%20scary%20demon%20face%20jumpscare%20dark%20red%20eyes%20screaming%20photorealistic?width=1920&height=1080&nologo=true",
+            "https://image.pollinations.ai/prompt/terrifying%20ghost%20face%20jumpscare%20horror%20movie%20pale%20skin%20black%20eyes%20photorealistic?width=1920&height=1080&nologo=true",
+            "https://image.pollinations.ai/prompt/scary%20monster%20face%20jumpscare%20horror%20sharp%20teeth%20glowing%20eyes%20photorealistic?width=1920&height=1080&nologo=true"
+        ];
+
+        const scenes = [
+            {
+                id: 0,
+                type: 'start',
+                title: "The Elevator That Skipped 13",
+                intro: "You stepped into the elevator and pressed 12 — but it stopped at 13. The doors opened to a hallway that didn't exist in your building. The lights buzzed. The carpet looked wet… but it wasn't water. At the end of the hall, you saw someone who looked exactly like you, standing still, smiling too wide.",
+                text: "The elevator doors open to the strange hallway. Do you step out?",
+                image: sceneImages.start
+            },
+            {
+                id: 1,
+                type: 'choice',
+                title: "The Hallway",
+                text: "The elevator doors open to the strange hallway. The lights buzz. The carpet looks wet… but it isn't water. Do you step out?",
+                image: sceneImages.scene1,
+                choices: [
+                    { label: "A. Step out into the hallway", outcome: "danger", resultText: "NOT SAFE – The elevator closes behind you and disappears, leaving you trapped on Floor 13." },
+                    { label: "B. Stay inside the elevator", outcome: "safe", resultText: "SAFE – The elevator moves again, giving you a chance to escape." }
+                ]
+            },
+            {
+                id: 2,
+                type: 'choice',
+                title: "The Doppelganger",
+                text: "You see someone who looks exactly like you at the end of the hall, standing still, smiling too wide. What do you do?",
+                image: sceneImages.scene2,
+                choices: [
+                    { label: "A. Call out to them", outcome: "danger", resultText: "NOT SAFE – It starts running toward you after hearing your voice." },
+                    { label: "B. Slowly walk toward them", outcome: "safe", resultText: "SAFE – It only copies your movements and doesn't attack." }
+                ]
+            },
+            {
+                id: 3,
+                type: 'choice',
+                title: "The Wet Carpet",
+                text: "You notice the carpet feels wet under your feet.",
+                image: sceneImages.scene3,
+                choices: [
+                    { label: "A. Look down", outcome: "danger", resultText: "NOT SAFE – Your reflection traps your feet from the floor." },
+                    { label: "B. Ignore it and keep walking", outcome: "safe", resultText: "SAFE – You avoid seeing what's beneath you." }
+                ]
+            },
+            {
+                id: 4,
+                type: 'choice',
+                title: "The Ding",
+                text: "The elevator dings behind you.",
+                image: sceneImages.scene4,
+                choices: [
+                    { label: "A. Run back inside", outcome: "safe", resultText: "SAFE – You make it back before the hallway changes." },
+                    { label: "B. Keep going forward", outcome: "danger", resultText: "NOT SAFE – The hallway gets longer and you can't find your way back." }
+                ]
+            },
+            {
+                id: 5,
+                type: 'choice',
+                title: "The Final Button",
+                text: "Inside the elevator, there is only one button left: STAY",
+                image: sceneImages.scene5,
+                choices: [
+                    { label: "A. Press STAY", outcome: "danger", resultText: "NOT SAFE – You are brought somewhere that isn't real." },
+                    { label: "B. Don't press anything", outcome: "safe", resultText: "SAFE – The elevator returns to the correct floor." }
+                ]
+            },
+            {
+                id: 6,
+                type: 'choice',
+                title: "The Glitch",
+                text: "The elevator doors close… then open again. But this time, the lights are flickering faster. The number display glitches: 12 → 13 → ??? → 00. You feel the building shifting. The lights inside the elevator begin to flicker violently.",
+                image: sceneImages.scene6,
+                choices: [
+                    { label: "A. Cover your eyes", outcome: "safe", resultText: "SAFE – The flickering stops. Whatever was trying to get your attention loses control." },
+                    { label: "B. Stare at the flickering lights", outcome: "danger", resultText: "NOT SAFE – You start seeing flashes of Floor 13 again, and the doors begin to reopen." }
+                ]
+            },
+            {
+                id: 7,
+                type: 'choice',
+                title: "The Whisper",
+                text: "The elevator starts moving — but you don't feel it going up or down. The air gets colder. You hear whispering. You hear your own voice whispering, 'Come back…'",
+                image: sceneImages.scene7,
+                choices: [
+                    { label: "A. Respond to the whisper", outcome: "danger", resultText: "NOT SAFE – The whisper gets louder and the elevator stops between floors." },
+                    { label: "B. Stay silent", outcome: "safe", resultText: "SAFE – The whisper fades away." }
+                ]
+            },
+            {
+                id: 8,
+                type: 'choice',
+                title: "The Emergency",
+                text: "Suddenly, the elevator screen shows: 'ERROR: REFLECTION DETECTED'. The doors begin to open slightly… you see the strange hallway trying to force itself back in. There's a small emergency button panel open at the side.",
+                image: sceneImages.scene8,
+                choices: [
+                    { label: "A. Press the emergency alarm", outcome: "safe", resultText: "SAFE – A loud alarm echoes and the hallway glitches and disappears." },
+                    { label: "B. Try to force the doors shut", outcome: "danger", resultText: "NOT SAFE – The hallway pulls at your reflection again." }
+                ]
+            },
+            {
+                id: 9,
+                type: 'choice',
+                title: "The Mirror",
+                text: "The elevator jerks violently. The display finally stabilizes on: 12. But the doors haven't opened yet. Instead, a message appears: 'PROVE YOU ARE REAL.' You see your reflection in the elevator mirror… but it smiles slightly slower than you do.",
+                image: sceneImages.scene9,
+                choices: [
+                    { label: "A. Smash the mirror", outcome: "danger", resultText: "NOT SAFE – The mirror shatters, but every shard shows Floor 13." },
+                    { label: "B. Close eyes and say your name", outcome: "safe", resultText: "SAFE – The reflection disappears completely." }
+                ]
+            },
+            {
+                id: 10,
+                type: 'ending',
+                title: "You Survived",
+                text: "The elevator dings. The doors open to your real 12th floor. Normal lights. Normal hallway. No buzzing. You step out. Behind you, the elevator display changes one last time: 13. Then it goes dark.",
+                image: sceneImages.ending
+            }
+        ];
+
+        let currentSceneIndex = 0;
+        let gameState = 'playing';
+        let lastResult = null;
+        let countdownInterval = null;
+        let countdownValue = 3;
+        let soundEnabled = false;
+        let audioContext = null;
+        let ambientOscillator = null;
+        let ambientGain = null;
+
+        // Sound Effects using Web Audio API
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(frequency, duration, type = 'sine', volume = 0.3) {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playClick() {
+            playTone(800, 0.1, 'square', 0.1);
+        }
+
+        function playDing() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.5);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 1);
+        }
+
+        function playDoorClose() {
+            playTone(200, 0.5, 'sawtooth', 0.2);
+            setTimeout(() => playTone(150, 0.5, 'sawtooth', 0.2), 200);
+        }
+
+        function playDoorOpen() {
+            playTone(150, 0.5, 'sawtooth', 0.2);
+            setTimeout(() => playTone(200, 0.5, 'sawtooth', 0.2), 200);
+        }
+
+        function playSuccess() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C major arpeggio
+            notes.forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 0.3, 'sine', 0.2), i * 100);
+            });
+        }
+
+        function playFailure() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const notes = [400, 350, 300, 250]; // Descending ominous notes
+            notes.forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 0.4, 'sawtooth', 0.3), i * 150);
+            });
+        }
+
+        function playJumpscareSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            // Loud screaming sound
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const distortion = audioContext.createWaveShaper();
+            
+            // Create distortion curve
+            const curve = new Float32Array(44100);
+            for (let i = 0; i < 44100; i++) {
+                const x = (i * 2) / 44100 - 1;
+                curve[i] = Math.sin(x * Math.PI * 10) * 0.8;
+            }
+            distortion.curve = curve;
+            distortion.oversample = '4x';
+            
+            oscillator.connect(distortion);
+            distortion.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(200, audioContext.currentTime + 0.3);
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0.8, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function startAmbientSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            // Stop existing ambient
+            if (ambientOscillator) {
+                ambientOscillator.stop();
+            }
+            
+            // Create low drone ambient sound
+            ambientOscillator = audioContext.createOscillator();
+            ambientGain = audioContext.createGain();
+            
+            ambientOscillator.connect(ambientGain);
+            ambientGain.connect(audioContext.destination);
+            
+            ambientOscillator.frequency.value = 50;
+            ambientOscillator.type = 'sine';
+            ambientGain.gain.value = 0.05;
+            
+            ambientOscillator.start();
+        }
+
+        function stopAmbientSound() {
+            if (ambientOscillator) {
+                ambientOscillator.stop();
+                ambientOscillator = null;
+            }
+        }
+
+        function enableSound() {
+            initAudio();
+            soundEnabled = true;
+            document.getElementById('start-sound-btn').classList.add('hidden');
+            document.getElementById('sound-toggle').classList.remove('muted');
+            document.getElementById('sound-icon-on').classList.remove('hidden');
+            document.getElementById('sound-icon-off').classList.add('hidden');
+            startAmbientSound();
+            playDing();
+        }
+
+        function toggleSound() {
+            if (!audioContext) {
+                enableSound();
+                return;
+            }
+            
+            soundEnabled = !soundEnabled;
+            
+            if (soundEnabled) {
+                document.getElementById('sound-toggle').classList.remove('muted');
+                document.getElementById('sound-icon-on').classList.remove('hidden');
+                document.getElementById('sound-icon-off').classList.add('hidden');
+                startAmbientSound();
+            } else {
+                document.getElementById('sound-toggle').classList.add('muted');
+                document.getElementById('sound-icon-on').classList.add('hidden');
+                document.getElementById('sound-icon-off').classList.remove('hidden');
+                stopAmbientSound();
+            }
+        }
+
+        function triggerJumpscare() {
+            const overlay = document.getElementById('jumpscare-overlay');
+            const image = document.getElementById('jumpscare-image');
+            
+            // Random jumpscare image
+            const randomImage = jumpscareImages[Math.floor(Math.random() * jumpscareImages.length)];
+            image.src = randomImage;
+            
+            // Play jumpscare sound
+            playJumpscareSound();
+            
+            // Show jumpscare
+            overlay.classList.add('active');
+            
+            // Hide after short duration
+            setTimeout(() => {
+                overlay.classList.remove('active');
+            }, 500);
+        }
+
+        function createBloodBackground() {
+            const container = document.getElementById('blood-background');
+            container.innerHTML = '';
+            
+            // Create thin blood drips (like streaks running down)
+            for (let i = 0; i < 30; i++) {
+                const drip = document.createElement('div');
+                drip.className = 'blood-drip';
+                drip.style.left = (Math.random() * 100) + 'vw';
+                drip.style.animationDelay = (Math.random() * 5) + 's';
+                drip.style.animationDuration = (4 + Math.random() * 3) + 's';
+                drip.style.height = (40 + Math.random() * 60) + 'px';
+                
+                // Add small droplet at bottom
+                const head = document.createElement('div');
+                head.className = 'blood-drip-head';
+                drip.appendChild(head);
+                
+                container.appendChild(drip);
+            }
+            
+            // Create blood splatters
+            for (let i = 0; i < 6; i++) {
+                const splatter = document.createElement('div');
+                splatter.className = 'blood-splatter';
+                splatter.style.left = (Math.random() * 100) + 'vw';
+                splatter.style.top = (Math.random() * 80 + 10) + 'vh';
+                splatter.style.animationDelay = (Math.random() * 4) + 's';
+                splatter.style.width = (40 + Math.random() * 60) + 'px';
+                splatter.style.height = splatter.style.width;
+                container.appendChild(splatter);
+            }
+            
+            // Create blood pools at bottom
+            for (let i = 0; i < 4; i++) {
+                const pool = document.createElement('div');
+                pool.className = 'blood-pool';
+                pool.style.left = (Math.random() * 100) + 'vw';
+                pool.style.animationDelay = (Math.random() * 3) + 's';
+                pool.style.width = (80 + Math.random() * 100) + 'px';
+                container.appendChild(pool);
+            }
+        }
+
+        function clearBloodBackground() {
+            const container = document.getElementById('blood-background');
+            container.innerHTML = '';
+        }
+
+        function renderStartScreen() {
+            const scene = scenes[0];
+            return `
+                <div class="w-full text-center space-y-6 fade-in">
+                    <h1 class="horror-font text-4xl md:text-6xl text-red-600 mb-4 tracking-widest drop-shadow-lg elevator-light">
+                        ${scene.title}
+                    </h1>
+                    
+                    <div class="relative w-full h-72 md:h-[500px] overflow-hidden rounded-lg border border-gray-800 shadow-2xl mb-6">
+                        <img 
+                            src="${scene.image}" 
+                            alt="Elevator Hallway" 
+                            class="w-full h-full object-cover opacity-90 scene-image"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-6 rounded-lg border border-gray-800 backdrop-blur-sm">
+                        <p class="text-base md:text-lg text-gray-300 leading-relaxed italic">
+                            "${scene.intro}"
+                        </p>
+                    </div>
+
+                    <div class="bg-gray-900/40 p-4 rounded-lg border border-gray-700 mt-4">
+                        <p class="text-lg md:text-xl text-white font-semibold">
+                            ${scene.text}
+                        </p>
+                    </div>
+
+                    <button
+                        onclick="nextScene()"
+                        class="mt-6 px-10 py-5 bg-red-900 hover:bg-red-800 text-white font-bold text-lg rounded border border-red-700 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all hover:scale-105 active:scale-95"
+                    >
+                        ENTER THE ELEVATOR
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderChoiceScreen() {
+            const scene = scenes[currentSceneIndex];
+            let choicesHTML = '';
+            
+            scene.choices.forEach((choice, idx) => {
+                choicesHTML += `
+                    <button
+                        onclick="handleChoice(${idx})"
+                        class="choice-btn p-6 rounded text-left bg-black/40 text-gray-300 hover:text-white flex items-center group w-full slide-in-right hover:bg-red-900/20"
+                        style="animation-delay: ${idx * 0.2}s"
+                    >
+                        <span class="text-red-500 font-bold mr-4 text-xl group-hover:text-red-400">${choice.label.split('.')[0]}.</span>
+                        <span class="text-lg">${choice.label.split('. ')[1]}</span>
+                    </button>
+                `;
+            });
+
+            return `
+                <div class="w-full space-y-6 slide-in-right">
+                    <div class="text-center mb-4">
+                        <span class="text-xs text-red-500 uppercase tracking-[0.4em]">Floor 13</span>
+                        <h2 class="text-2xl md:text-3xl font-light text-white mt-2 horror-font text-red-600">
+                            ${scene.title}
+                        </h2>
+                    </div>
+
+                    <div class="relative w-full h-48 md:h-64 overflow-hidden rounded-lg border border-gray-800 shadow-xl">
+                        <img 
+                            src="${scene.image}" 
+                            alt="Scene ${currentSceneIndex}" 
+                            class="w-full h-full object-cover opacity-85 scene-image"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    </div>
+
+                    <div class="bg-gray-900/50 p-6 rounded-lg border border-gray-800 backdrop-blur-sm">
+                        <p class="text-lg md:text-xl text-gray-200 leading-relaxed text-center">
+                            ${scene.text}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 mt-6">
+                        ${choicesHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResultScreen() {
+            const result = lastResult;
+            const isLastScene = currentSceneIndex === scenes.length - 1;
+            const isGameOver = result.outcome === 'danger';
+            
+            // Apply visual effects based on outcome
+            if (isGameOver) {
+                document.body.classList.add('game-over-bg', 'screen-shake');
+            } else {
+                document.body.classList.remove('game-over-bg', 'screen-shake');
+            }
+            
+            return `
+                <div class="w-full text-center p-8 rounded-xl border ${result.outcome === 'safe' ? 'border-green-900 bg-green-900/10 success-glow' : 'border-red-900 bg-red-900/10 danger-pulse'} backdrop-blur-md shadow-2xl fade-in">
+                    <div class="text-6xl md:text-8xl mb-4">${isGameOver ? '💀' : '✓'}</div>
+                    
+                    <h2 class="text-4xl md:text-6xl font-bold mb-6 ${result.outcome === 'safe' ? 'result-safe' : 'result-danger'} horror-font ${isGameOver ? 'glitch-text' : ''}">
+                        ${result.outcome === 'safe' ? 'SURVIVED' : 'GAME OVER'}
+                    </h2>
+                    
+                    <div class="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed max-w-lg mx-auto bg-black/30 p-4 rounded">
+                        ${result.resultText}
+                    </div>
+
+                    ${isGameOver ? `
+                        <div class="mb-6">
+                            <div class="relative w-24 h-24 mx-auto">
+                                <svg class="countdown-ring" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#333" stroke-width="4"/>
+                                    <circle id="countdown-circle" cx="50" cy="50" r="45" fill="none" stroke="#ef4444" stroke-width="4" 
+                                        stroke-dasharray="283" stroke-dashoffset="0" 
+                                        style="transition: stroke-dashoffset 1s linear; transform: rotate(-90deg); transform-origin: 50% 50%;"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span id="countdown-number" class="text-3xl font-bold text-red-500">${countdownValue}</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-400 mt-4 text-sm animate-pulse">Restarting automatically...</p>
+                        </div>
+                    ` : ''}
+
+                    <button
+                        onclick="${isLastScene || isGameOver ? 'restartGame()' : 'nextScene()'}"
+                        class="px-8 py-4 ${result.outcome === 'safe' ? 'bg-green-900 hover:bg-green-800 border-green-700' : 'bg-gray-800 hover:bg-gray-700 border-gray-600'} text-white rounded border transition-colors hover:scale-105 active:scale-95 text-lg font-semibold"
+                    >
+                        ${isLastScene || isGameOver ? '↻ Restart Story' : 'Continue →'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderEndingScreen() {
+            const scene = scenes[currentSceneIndex];
+            return `
+                <div class="w-full text-center space-y-6 fade-in">
+                    <h1 class="horror-font text-4xl md:text-6xl text-green-500 mb-4 tracking-widest drop-shadow-lg">
+                        ${scene.title}
+                    </h1>
+                    
+                    <div class="relative w-full h-72 md:h-[500px] overflow-hidden rounded-lg border border-green-900 shadow-2xl mb-6 success-glow">
+                        <img 
+                            src="${scene.image}" 
+                            alt="Safe Ending" 
+                            class="w-full h-full object-cover opacity-90 scene-image"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    </div>
+
+                    <div class="bg-gray-900/60 p-6 rounded-lg border border-green-900 backdrop-blur-sm">
+                        <p class="text-base md:text-lg text-gray-300 leading-relaxed">
+                            ${scene.text}
+                        </p>
+                    </div>
+
+                    <button
+                        onclick="restartGame()"
+                        class="mt-6 px-10 py-5 bg-green-900 hover:bg-green-800 text-white font-bold text-lg rounded border border-green-700 shadow-[0_0_20px_rgba(74,222,128,0.5)] transition-all hover:scale-105 active:scale-95"
+                    >
+                        PLAY AGAIN
+                    </button>
+                </div>
+            `;
+        }
+
+        function startCountdown() {
+            countdownValue = 3;
+            const circle = document.getElementById('countdown-circle');
+            const number = document.getElementById('countdown-number');
+            
+            if (circle && number) {
+                countdownInterval = setInterval(() => {
+                    countdownValue--;
+                    number.textContent = countdownValue;
+                    
+                    const offset = 283 - (283 * countdownValue / 3);
+                    circle.style.strokeDashoffset = offset;
+                    
+                    if (countdownValue <= 0) {
+                        clearInterval(countdownInterval);
+                        restartGame();
+                    }
+                }, 1000);
+            }
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            // Reset body classes
+            document.body.classList.remove('game-over-bg', 'screen-shake');
+            
+            if (currentSceneIndex === 0 && gameState === 'playing') {
+                app.innerHTML = renderStartScreen();
+            } else if (currentSceneIndex === scenes.length - 1 && gameState === 'playing') {
+                // This is the ending scene
+                app.innerHTML = renderEndingScreen();
+            } else if (currentSceneIndex > 0 && gameState === 'playing') {
+                app.innerHTML = renderChoiceScreen();
+            } else if (gameState === 'result') {
+                app.innerHTML = renderResultScreen();
+                if (lastResult && lastResult.outcome === 'danger') {
+                    startCountdown();
+                }
+            }
+        }
+
+        function nextScene() {
+            clearInterval(countdownInterval);
+            playClick();
+            if (currentSceneIndex === 0) {
+                playDoorOpen();
+            }
+            if (currentSceneIndex < scenes.length - 1) {
+                currentSceneIndex++;
+                gameState = 'playing';
+                lastResult = null;
+                render();
+            } else {
+                currentSceneIndex = 0;
+                gameState = 'playing';
+                lastResult = null;
+                render();
+            }
+        }
+
+        function handleChoice(choiceIndex) {
+            const scene = scenes[currentSceneIndex];
+            lastResult = scene.choices[choiceIndex];
+            playClick();
+            
+            if (lastResult.outcome === 'danger') {
+                // Play failure sound and trigger jumpscare
+                setTimeout(() => {
+                    playFailure();
+                    triggerJumpscare();
+                }, 300);
+            } else {
+                playSuccess();
+            }
+            
+            gameState = 'result';
+            render();
+        }
+
+        function restartGame() {
+            clearInterval(countdownInterval);
+            currentSceneIndex = 0;
+            gameState = 'playing';
+            lastResult = null;
+            countdownValue = 3;
+            document.body.classList.remove('game-over-bg', 'screen-shake');
+            playDing();
+            render();
+        }
+
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            createBloodBackground();
+            render();
+        });
+
+        // Also render immediately in case DOMContentLoaded already fired
+        createBloodBackground();
+        render();
+    </script>
+</body>
+</html>
+
