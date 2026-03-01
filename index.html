@@ -5,19 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Elevator That Skipped 13</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.cdnfonts.com/css/nosifer" rel="stylesheet">
     <link href="https://fonts.cdnfonts.com/css/creepster" rel="stylesheet">
-    <link href="https://fonts.cdnfonts.com/css/lato" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/metal-mania" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/zombie-holocaust" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/28-days-later" rel="stylesheet">
     <style>
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: '28 Days Later', sans-serif;
             background: linear-gradient(180deg, #0a0000 0%, #1a0505 50%, #0a0000 100%);
             color: #e0e0e0;
             overflow-x: hidden;
             min-height: 100vh;
             position: relative;
         }
+        .horror-title {
+            font-family: 'Nosifer', cursive;
+        }
         .horror-font {
             font-family: 'Creepster', cursive;
+        }
+        .horror-subtitle {
+            font-family: 'Metal Mania', cursive;
+        }
+        .horror-text {
+            font-family: 'Zombie Holocaust', cursive;
         }
         .scanline {
             width: 100%;
@@ -43,7 +55,7 @@
             pointer-events: none;
             z-index: 5;
             opacity: 0.08;
-            background: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)"/%3E%3C/svg%3E');
+            background: url('image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)"/%3E%3C/svg%3E');
         }
         
         /* Blood Background Layer */
@@ -143,6 +155,9 @@
             transition: all 0.3s ease;
             border: 1px solid #333;
             cursor: pointer;
+            font-family: 'Metal Mania', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
         }
         .choice-btn:hover {
             background-color: #1a1a1a;
@@ -308,7 +323,7 @@
 
         .jumpscare-overlay.active {
             display: flex;
-            animation: jumpscareFlash 0.3s ease-in-out;
+            animation: jumpscareFlash 0.4s ease-in-out;
         }
 
         @keyframes jumpscareFlash {
@@ -322,12 +337,12 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            animation: jumpscareZoom 0.3s ease-in-out;
+            animation: jumpscareZoom 0.4s ease-in-out;
         }
 
         @keyframes jumpscareZoom {
-            0% { transform: scale(0.5); }
-            100% { transform: scale(1.2); }
+            0% { transform: scale(0.8); }
+            100% { transform: scale(1.3); }
         }
 
         /* Sound Toggle Button */
@@ -376,6 +391,9 @@
             padding: 20px 40px;
             cursor: pointer;
             transition: all 0.3s ease;
+            font-family: 'Creepster', cursive;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
         }
 
         .start-sound-btn:hover {
@@ -384,6 +402,86 @@
         }
 
         .start-sound-btn.hidden {
+            display: none;
+        }
+
+        /* Text styling for horror theme */
+        .story-text {
+            font-family: '28 Days Later', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            letter-spacing: 0.5px;
+        }
+
+        .scene-title {
+            font-family: 'Metal Mania', cursive;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .floor-indicator {
+            font-family: 'Zombie Holocaust', cursive;
+            letter-spacing: 5px;
+        }
+
+        .button-text {
+            font-family: 'Metal Mania', cursive;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Music Visualizer */
+        .music-visualizer {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 50;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 30px;
+        }
+
+        .music-bar {
+            width: 4px;
+            background: linear-gradient(to top, #8b0000, #ff0000);
+            border-radius: 2px;
+            animation: musicBarPulse 0.5s ease-in-out infinite;
+        }
+
+        .music-bar:nth-child(1) { animation-delay: 0s; }
+        .music-bar:nth-child(2) { animation-delay: 0.1s; }
+        .music-bar:nth-child(3) { animation-delay: 0.2s; }
+        .music-bar:nth-child(4) { animation-delay: 0.3s; }
+        .music-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes musicBarPulse {
+            0%, 100% { height: 5px; }
+            50% { height: 25px; }
+        }
+
+        .music-visualizer.hidden {
+            display: none;
+        }
+
+        /* Piano Key Animation */
+        .piano-key {
+            position: fixed;
+            bottom: 60px;
+            left: 20px;
+            z-index: 50;
+            font-size: 24px;
+            color: #8b0000;
+            animation: pianoKeyFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes pianoKeyFloat {
+            0%, 100% { opacity: 0.3; transform: translateY(0); }
+            50% { opacity: 0.8; transform: translateY(-5px); }
+        }
+
+        .piano-key.hidden {
             display: none;
         }
     </style>
@@ -408,8 +506,20 @@
 
     <!-- Start Sound Button (for browser autoplay policy) -->
     <button id="start-sound-btn" class="start-sound-btn" onclick="enableSound()">
-        <span class="horror-font text-2xl text-white">🔊 CLICK TO ENABLE SOUND</span>
+        <span>🔊 CLICK TO ENABLE SOUND</span>
     </button>
+
+    <!-- Music Visualizer -->
+    <div id="music-visualizer" class="music-visualizer hidden">
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+    </div>
+
+    <!-- Piano Key Icon -->
+    <div id="piano-key" class="piano-key hidden">🎹</div>
 
     <!-- Jumpscare Overlay -->
     <div id="jumpscare-overlay" class="jumpscare-overlay">
@@ -567,8 +677,9 @@
         let countdownValue = 3;
         let soundEnabled = false;
         let audioContext = null;
-        let ambientOscillator = null;
-        let ambientGain = null;
+        let pianoInterval = null;
+        let laughTimeout = null;
+        let musicTimeout = null;
 
         // Sound Effects using Web Audio API
         function initAudio() {
@@ -596,8 +707,26 @@
             oscillator.stop(audioContext.currentTime + duration);
         }
 
+        // Updated Click Sound: Low, mechanical thud
         function playClick() {
-            playTone(800, 0.1, 'square', 0.1);
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Low frequency for a heavy mechanical feel
+            oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 0.1);
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.15);
         }
 
         function playDing() {
@@ -633,30 +762,49 @@
         function playSuccess() {
             if (!soundEnabled || !audioContext) return;
             
-            const notes = [523.25, 659.25, 783.99, 1046.50]; // C major arpeggio
+            const notes = [523.25, 659.25, 783.99, 1046.50];
             notes.forEach((freq, i) => {
                 setTimeout(() => playTone(freq, 0.3, 'sine', 0.2), i * 100);
             });
         }
 
-        function playFailure() {
+        // NEW: Scary Piano Failure Sound
+        function playScaryPianoFailure() {
             if (!soundEnabled || !audioContext) return;
             
-            const notes = [400, 350, 300, 250]; // Descending ominous notes
-            notes.forEach((freq, i) => {
-                setTimeout(() => playTone(freq, 0.4, 'sawtooth', 0.3), i * 150);
+            // Dissonant cluster chord (C, C#, G, Ab) - very unsettling
+            const dissonantNotes = [261.63, 277.18, 392.00, 415.30]; 
+            
+            dissonantNotes.forEach((freq, i) => {
+                // Stagger slightly for a chaotic "slam" effect
+                const delay = i * 0.05;
+                const now = audioContext.currentTime + delay;
+                
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.type = 'sawtooth'; // Harsh waveform
+                osc.frequency.value = freq;
+                
+                // Sharp attack, quick decay
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+                
+                osc.start(now);
+                osc.stop(now + 1.5);
             });
         }
 
         function playJumpscareSound() {
             if (!soundEnabled || !audioContext) return;
             
-            // Loud screaming sound
             const oscillator = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
             const distortion = audioContext.createWaveShaper();
             
-            // Create distortion curve
             const curve = new Float32Array(44100);
             for (let i = 0; i < 44100; i++) {
                 const x = (i * 2) / 44100 - 1;
@@ -680,32 +828,197 @@
             oscillator.stop(audioContext.currentTime + 0.5);
         }
 
-        function startAmbientSound() {
+        // Create realistic piano sound
+        function playPianoNote(frequency, duration = 2, volume = 0.15, time = 0) {
             if (!soundEnabled || !audioContext) return;
             
-            // Stop existing ambient
-            if (ambientOscillator) {
-                ambientOscillator.stop();
-            }
+            const now = audioContext.currentTime + time;
             
-            // Create low drone ambient sound
-            ambientOscillator = audioContext.createOscillator();
-            ambientGain = audioContext.createGain();
+            // Create multiple oscillators for rich piano tone
+            const oscillators = [];
+            const gains = [];
             
-            ambientOscillator.connect(ambientGain);
-            ambientGain.connect(audioContext.destination);
+            // Fundamental frequency
+            const osc1 = audioContext.createOscillator();
+            const gain1 = audioContext.createGain();
+            osc1.connect(gain1);
+            gain1.connect(audioContext.destination);
+            osc1.frequency.value = frequency;
+            osc1.type = 'triangle';
+            gain1.gain.setValueAtTime(volume * 0.6, now);
+            gain1.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            osc1.start(now);
+            osc1.stop(now + duration);
+            oscillators.push(osc1);
+            gains.push(gain1);
             
-            ambientOscillator.frequency.value = 50;
-            ambientOscillator.type = 'sine';
-            ambientGain.gain.value = 0.05;
+            // First harmonic (2x frequency)
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            osc2.frequency.value = frequency * 2;
+            osc2.type = 'sine';
+            gain2.gain.setValueAtTime(volume * 0.3, now);
+            gain2.gain.exponentialRampToValueAtTime(0.01, now + duration * 0.7);
+            osc2.start(now);
+            osc2.stop(now + duration);
+            oscillators.push(osc2);
+            gains.push(gain2);
             
-            ambientOscillator.start();
+            // Second harmonic (3x frequency)
+            const osc3 = audioContext.createOscillator();
+            const gain3 = audioContext.createGain();
+            osc3.connect(gain3);
+            gain3.connect(audioContext.destination);
+            osc3.frequency.value = frequency * 3;
+            osc3.type = 'sine';
+            gain3.gain.setValueAtTime(volume * 0.15, now);
+            gain3.gain.exponentialRampToValueAtTime(0.01, now + duration * 0.5);
+            osc3.start(now);
+            osc3.stop(now + duration);
+            oscillators.push(osc3);
+            gains.push(gain3);
+            
+            // Add slight detune for realism
+            const osc4 = audioContext.createOscillator();
+            const gain4 = audioContext.createGain();
+            osc4.connect(gain4);
+            gain4.connect(audioContext.destination);
+            osc4.frequency.value = frequency * 1.002;
+            osc4.type = 'triangle';
+            gain4.gain.setValueAtTime(volume * 0.2, now);
+            gain4.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            osc4.start(now);
+            osc4.stop(now + duration);
+            oscillators.push(osc4);
+            gains.push(gain4);
+            
+            return { oscillators, gains };
         }
 
-        function stopAmbientSound() {
-            if (ambientOscillator) {
-                ambientOscillator.stop();
-                ambientOscillator = null;
+        // Scary Horror Piano Music
+        function startHorrorPiano() {
+            if (!soundEnabled || !audioContext) return;
+            stopHorrorPiano();
+            
+            // Horror piano progression in C minor with dissonance
+            const horrorProgression = [
+                { notes: [130.81, 155.56, 196.00], duration: 3, delay: 0 },
+                { notes: [98.00, 116.54, 146.83], duration: 3, delay: 3.5 },
+                { notes: [87.31, 103.83, 130.81, 174.61], duration: 3, delay: 7 },
+                { notes: [123.47, 146.83, 174.61], duration: 4, delay: 10.5 },
+                { notes: [523.25], duration: 2, delay: 15 },
+                { notes: [65.41], duration: 5, delay: 17.5 },
+            ];
+
+            function playProgression() {
+                if (!soundEnabled) return;
+                
+                horrorProgression.forEach(chord => {
+                    chord.notes.forEach((note, index) => {
+                        const staggerDelay = index * 0.1;
+                        playPianoNote(note, chord.duration, 0.12, chord.delay + staggerDelay);
+                    });
+                });
+                
+                musicTimeout = setTimeout(() => {
+                    playProgression();
+                }, 23000);
+            }
+            
+            playProgression();
+            scheduleRandomPianoNotes();
+            scheduleRandomLaugh();
+        }
+
+        function scheduleRandomPianoNotes() {
+            if (!soundEnabled) return;
+            
+            const nextNote = 5000 + Math.random() * 7000;
+            
+            pianoInterval = setTimeout(() => {
+                playRandomCreepyNote();
+                scheduleRandomPianoNotes();
+            }, nextNote);
+        }
+
+        function playRandomCreepyNote() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const creepyNotes = [
+                138.59, 146.83, 155.56, 185.00, 207.65, 233.08,
+                277.18, 311.13, 415.30, 466.16, 523.25, 622.25,
+                698.46, 830.61, 932.33, 1046.50,
+            ];
+            
+            const randomNote = creepyNotes[Math.floor(Math.random() * creepyNotes.length)];
+            const duration = 1 + Math.random() * 2;
+            const volume = 0.08 + Math.random() * 0.07;
+            
+            playPianoNote(randomNote, duration, volume);
+        }
+
+        function scheduleRandomLaugh() {
+            if (!soundEnabled) return;
+            
+            const nextLaugh = 25000 + Math.random() * 25000;
+            
+            laughTimeout = setTimeout(() => {
+                playScaryLaugh();
+                scheduleRandomLaugh();
+            }, nextLaugh);
+        }
+
+        function playScaryLaugh() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const numNotes = 5;
+            
+            for (let i = 0; i < numNotes; i++) {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    const distortion = audioContext.createWaveShaper();
+                    
+                    const curve = new Float32Array(44100);
+                    for (let j = 0; j < 44100; j++) {
+                        const x = (j * 2) / 44100 - 1;
+                        curve[j] = Math.tanh(x * 3);
+                    }
+                    distortion.curve = curve;
+                    distortion.oversample = '4x';
+                    
+                    oscillator.connect(distortion);
+                    distortion.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    const baseFreq = 400 + Math.random() * 300;
+                    oscillator.frequency.setValueAtTime(baseFreq, audioContext.currentTime);
+                    oscillator.frequency.linearRampToValueAtTime(baseFreq * 0.7, audioContext.currentTime + 0.2);
+                    oscillator.type = 'sawtooth';
+                    
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                }, i * 150);
+            }
+        }
+
+        function stopHorrorPiano() {
+            if (pianoInterval) {
+                clearTimeout(pianoInterval);
+                pianoInterval = null;
+            }
+            if (laughTimeout) {
+                clearTimeout(laughTimeout);
+                laughTimeout = null;
+            }
+            if (musicTimeout) {
+                clearTimeout(musicTimeout);
+                musicTimeout = null;
             }
         }
 
@@ -716,7 +1029,9 @@
             document.getElementById('sound-toggle').classList.remove('muted');
             document.getElementById('sound-icon-on').classList.remove('hidden');
             document.getElementById('sound-icon-off').classList.add('hidden');
-            startAmbientSound();
+            document.getElementById('music-visualizer').classList.remove('hidden');
+            document.getElementById('piano-key').classList.remove('hidden');
+            startHorrorPiano();
             playDing();
         }
 
@@ -732,12 +1047,16 @@
                 document.getElementById('sound-toggle').classList.remove('muted');
                 document.getElementById('sound-icon-on').classList.remove('hidden');
                 document.getElementById('sound-icon-off').classList.add('hidden');
-                startAmbientSound();
+                document.getElementById('music-visualizer').classList.remove('hidden');
+                document.getElementById('piano-key').classList.remove('hidden');
+                startHorrorPiano();
             } else {
                 document.getElementById('sound-toggle').classList.add('muted');
                 document.getElementById('sound-icon-on').classList.add('hidden');
                 document.getElementById('sound-icon-off').classList.remove('hidden');
-                stopAmbientSound();
+                document.getElementById('music-visualizer').classList.add('hidden');
+                document.getElementById('piano-key').classList.add('hidden');
+                stopHorrorPiano();
             }
         }
 
@@ -745,27 +1064,31 @@
             const overlay = document.getElementById('jumpscare-overlay');
             const image = document.getElementById('jumpscare-image');
             
-            // Random jumpscare image
             const randomImage = jumpscareImages[Math.floor(Math.random() * jumpscareImages.length)];
             image.src = randomImage;
             
-            // Play jumpscare sound
-            playJumpscareSound();
-            
-            // Show jumpscare
-            overlay.classList.add('active');
-            
-            // Hide after short duration
-            setTimeout(() => {
-                overlay.classList.remove('active');
-            }, 500);
+            // Ensure image is loaded before showing (optional but good practice)
+            image.onload = () => {
+                playJumpscareSound();
+                overlay.classList.add('active');
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                }, 500);
+            };
+            // Fallback if image is cached
+            if (image.complete) {
+                playJumpscareSound();
+                overlay.classList.add('active');
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                }, 500);
+            }
         }
 
         function createBloodBackground() {
             const container = document.getElementById('blood-background');
             container.innerHTML = '';
             
-            // Create thin blood drips (like streaks running down)
             for (let i = 0; i < 30; i++) {
                 const drip = document.createElement('div');
                 drip.className = 'blood-drip';
@@ -774,7 +1097,6 @@
                 drip.style.animationDuration = (4 + Math.random() * 3) + 's';
                 drip.style.height = (40 + Math.random() * 60) + 'px';
                 
-                // Add small droplet at bottom
                 const head = document.createElement('div');
                 head.className = 'blood-drip-head';
                 drip.appendChild(head);
@@ -782,7 +1104,6 @@
                 container.appendChild(drip);
             }
             
-            // Create blood splatters
             for (let i = 0; i < 6; i++) {
                 const splatter = document.createElement('div');
                 splatter.className = 'blood-splatter';
@@ -794,7 +1115,6 @@
                 container.appendChild(splatter);
             }
             
-            // Create blood pools at bottom
             for (let i = 0; i < 4; i++) {
                 const pool = document.createElement('div');
                 pool.className = 'blood-pool';
@@ -814,7 +1134,7 @@
             const scene = scenes[0];
             return `
                 <div class="w-full text-center space-y-6 fade-in">
-                    <h1 class="horror-font text-4xl md:text-6xl text-red-600 mb-4 tracking-widest drop-shadow-lg elevator-light">
+                    <h1 class="horror-title text-4xl md:text-6xl text-red-600 mb-4 tracking-widest drop-shadow-lg elevator-light">
                         ${scene.title}
                     </h1>
                     
@@ -828,20 +1148,20 @@
                     </div>
 
                     <div class="bg-gray-900/60 p-6 rounded-lg border border-gray-800 backdrop-blur-sm">
-                        <p class="text-base md:text-lg text-gray-300 leading-relaxed italic">
+                        <p class="story-text text-gray-300 leading-relaxed italic">
                             "${scene.intro}"
                         </p>
                     </div>
 
                     <div class="bg-gray-900/40 p-4 rounded-lg border border-gray-700 mt-4">
-                        <p class="text-lg md:text-xl text-white font-semibold">
+                        <p class="horror-subtitle text-xl md:text-2xl text-white font-semibold">
                             ${scene.text}
                         </p>
                     </div>
 
                     <button
                         onclick="nextScene()"
-                        class="mt-6 px-10 py-5 bg-red-900 hover:bg-red-800 text-white font-bold text-lg rounded border border-red-700 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all hover:scale-105 active:scale-95"
+                        class="mt-6 px-10 py-5 bg-red-900 hover:bg-red-800 text-white button-text text-lg rounded border border-red-700 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all hover:scale-105 active:scale-95"
                     >
                         ENTER THE ELEVATOR
                     </button>
@@ -860,8 +1180,8 @@
                         class="choice-btn p-6 rounded text-left bg-black/40 text-gray-300 hover:text-white flex items-center group w-full slide-in-right hover:bg-red-900/20"
                         style="animation-delay: ${idx * 0.2}s"
                     >
-                        <span class="text-red-500 font-bold mr-4 text-xl group-hover:text-red-400">${choice.label.split('.')[0]}.</span>
-                        <span class="text-lg">${choice.label.split('. ')[1]}</span>
+                        <span class="text-red-500 font-bold mr-4 text-xl group-hover:text-red-400 horror-font">${choice.label.split('.')[0]}.</span>
+                        <span class="story-text">${choice.label.split('. ')[1]}</span>
                     </button>
                 `;
             });
@@ -869,8 +1189,8 @@
             return `
                 <div class="w-full space-y-6 slide-in-right">
                     <div class="text-center mb-4">
-                        <span class="text-xs text-red-500 uppercase tracking-[0.4em]">Floor 13</span>
-                        <h2 class="text-2xl md:text-3xl font-light text-white mt-2 horror-font text-red-600">
+                        <span class="floor-indicator text-xs text-red-500 tracking-[0.4em]">Floor 13</span>
+                        <h2 class="scene-title text-white mt-2 horror-font text-red-600">
                             ${scene.title}
                         </h2>
                     </div>
@@ -885,7 +1205,7 @@
                     </div>
 
                     <div class="bg-gray-900/50 p-6 rounded-lg border border-gray-800 backdrop-blur-sm">
-                        <p class="text-lg md:text-xl text-gray-200 leading-relaxed text-center">
+                        <p class="story-text text-gray-200 leading-relaxed text-center">
                             ${scene.text}
                         </p>
                     </div>
@@ -902,7 +1222,6 @@
             const isLastScene = currentSceneIndex === scenes.length - 1;
             const isGameOver = result.outcome === 'danger';
             
-            // Apply visual effects based on outcome
             if (isGameOver) {
                 document.body.classList.add('game-over-bg', 'screen-shake');
             } else {
@@ -913,11 +1232,11 @@
                 <div class="w-full text-center p-8 rounded-xl border ${result.outcome === 'safe' ? 'border-green-900 bg-green-900/10 success-glow' : 'border-red-900 bg-red-900/10 danger-pulse'} backdrop-blur-md shadow-2xl fade-in">
                     <div class="text-6xl md:text-8xl mb-4">${isGameOver ? '💀' : '✓'}</div>
                     
-                    <h2 class="text-4xl md:text-6xl font-bold mb-6 ${result.outcome === 'safe' ? 'result-safe' : 'result-danger'} horror-font ${isGameOver ? 'glitch-text' : ''}">
+                    <h2 class="horror-title text-4xl md:text-6xl font-bold mb-6 ${result.outcome === 'safe' ? 'result-safe' : 'result-danger'} ${isGameOver ? 'glitch-text' : ''}">
                         ${result.outcome === 'safe' ? 'SURVIVED' : 'GAME OVER'}
                     </h2>
                     
-                    <div class="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed max-w-lg mx-auto bg-black/30 p-4 rounded">
+                    <div class="story-text text-gray-300 mb-8 leading-relaxed max-w-lg mx-auto bg-black/30 p-4 rounded">
                         ${result.resultText}
                     </div>
 
@@ -931,16 +1250,16 @@
                                         style="transition: stroke-dashoffset 1s linear; transform: rotate(-90deg); transform-origin: 50% 50%;"/>
                                 </svg>
                                 <div class="absolute inset-0 flex items-center justify-center">
-                                    <span id="countdown-number" class="text-3xl font-bold text-red-500">${countdownValue}</span>
+                                    <span id="countdown-number" class="horror-font text-3xl font-bold text-red-500">${countdownValue}</span>
                                 </div>
                             </div>
-                            <p class="text-gray-400 mt-4 text-sm animate-pulse">Restarting automatically...</p>
+                            <p class="story-text text-gray-400 mt-4 text-sm animate-pulse">Restarting automatically...</p>
                         </div>
                     ` : ''}
 
                     <button
                         onclick="${isLastScene || isGameOver ? 'restartGame()' : 'nextScene()'}"
-                        class="px-8 py-4 ${result.outcome === 'safe' ? 'bg-green-900 hover:bg-green-800 border-green-700' : 'bg-gray-800 hover:bg-gray-700 border-gray-600'} text-white rounded border transition-colors hover:scale-105 active:scale-95 text-lg font-semibold"
+                        class="px-8 py-4 ${result.outcome === 'safe' ? 'bg-green-900 hover:bg-green-800 border-green-700' : 'bg-gray-800 hover:bg-gray-700 border-gray-600'} text-white button-text rounded border transition-colors hover:scale-105 active:scale-95 text-lg"
                     >
                         ${isLastScene || isGameOver ? '↻ Restart Story' : 'Continue →'}
                     </button>
@@ -952,7 +1271,7 @@
             const scene = scenes[currentSceneIndex];
             return `
                 <div class="w-full text-center space-y-6 fade-in">
-                    <h1 class="horror-font text-4xl md:text-6xl text-green-500 mb-4 tracking-widest drop-shadow-lg">
+                    <h1 class="horror-title text-4xl md:text-6xl text-green-500 mb-4 tracking-widest drop-shadow-lg">
                         ${scene.title}
                     </h1>
                     
@@ -966,14 +1285,14 @@
                     </div>
 
                     <div class="bg-gray-900/60 p-6 rounded-lg border border-green-900 backdrop-blur-sm">
-                        <p class="text-base md:text-lg text-gray-300 leading-relaxed">
+                        <p class="story-text text-gray-300 leading-relaxed">
                             ${scene.text}
                         </p>
                     </div>
 
                     <button
                         onclick="restartGame()"
-                        class="mt-6 px-10 py-5 bg-green-900 hover:bg-green-800 text-white font-bold text-lg rounded border border-green-700 shadow-[0_0_20px_rgba(74,222,128,0.5)] transition-all hover:scale-105 active:scale-95"
+                        class="mt-6 px-10 py-5 bg-green-900 hover:bg-green-800 text-white button-text text-lg rounded border border-green-700 shadow-[0_0_20px_rgba(74,222,128,0.5)] transition-all hover:scale-105 active:scale-95"
                     >
                         PLAY AGAIN
                     </button>
@@ -1005,13 +1324,11 @@
         function render() {
             const app = document.getElementById('app');
             
-            // Reset body classes
             document.body.classList.remove('game-over-bg', 'screen-shake');
             
             if (currentSceneIndex === 0 && gameState === 'playing') {
                 app.innerHTML = renderStartScreen();
             } else if (currentSceneIndex === scenes.length - 1 && gameState === 'playing') {
-                // This is the ending scene
                 app.innerHTML = renderEndingScreen();
             } else if (currentSceneIndex > 0 && gameState === 'playing') {
                 app.innerHTML = renderChoiceScreen();
@@ -1048,11 +1365,11 @@
             playClick();
             
             if (lastResult.outcome === 'danger') {
-                // Play failure sound and trigger jumpscare
+                // Play SCARY PIANO failure sound and trigger jumpscare
                 setTimeout(() => {
-                    playFailure();
+                    playScaryPianoFailure();
                     triggerJumpscare();
-                }, 300);
+                }, 400);
             } else {
                 playSuccess();
             }
@@ -1078,7 +1395,6 @@
             render();
         });
 
-        // Also render immediately in case DOMContentLoaded already fired
         createBloodBackground();
         render();
     </script>
